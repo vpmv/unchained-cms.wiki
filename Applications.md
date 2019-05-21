@@ -84,3 +84,33 @@ applications:
         de: autoren
         fr: auteurs
 ```
+
+# Technical details
+
+## Application definition
+Attribute  |  Purpose                | Required | Example   | Default
+---------- |----------------------   |  ------- |---------- |------
+ category  | Category to contain app |        |  public   |  _default
+ name      | Override `title.` translation string   |   | favorite books (= `title.favorite_books`) | application name (e.g. books => `title.books`)
+ fields    | Fields configuration   |  X  |  [Configuring fields](###fields) | -
+ meta      | Extra configuration, mainly which fields are exposed |  |  | 
+ sources   | Configured sources    | O  | [Sources](#sources) | |
+ modules   | Configure visibility in modules |  | | |
+
+## Field types
+Type     | SQL equiv  | default length
+-------- | --------- | ---- 
+text     | varchar | 255   |
+image    | varchar | 255   |
+file     | varchar | 255   |
+url      | varchar | 255   |
+textbox  | text    | -   |
+date     | date    | -   |
+datetime | datetime | -   |
+time     | time    |  -  |
+choice   | int     |  11  |
+number   | int     |  11  |
+float    | float   |  11  |
+boolean  | tinyint |  1  |
+checkbox | tinyint |  1  |
+rating   | int     |  11  |
