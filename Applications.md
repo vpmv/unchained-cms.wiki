@@ -64,6 +64,71 @@ application:
     author:
       application: authors
 ```
+
+# Sources
+Sources describe other applications. Fields with a source reference their value from the described source. By configuring sources, you assign an application to an internal reference. It sounds more complicated that it really is.
+
+```yaml
+# /user/config/applications/books.yaml
+sources:
+   the_author:
+     application: authors
+
+fields:
+   # Because this fields refers to a source, it's automatically configured as a choice and will be visible as such in the backend.
+   author:
+      source: the_author
+```
+
+This will always get the exposed fields. Suppose you want to show the photo of this author: `source: the_author.photo` (given you've configured a photo field in authors)
+
+## How it works
+Every application exposes an ID field. This ID is used as the reference for the requesting application. The referred ID is stored within the current app.<br>
+
+## Advanced
+You sometimes want something more complex, like when maintaining two apps for one entity and include the fields of the one in the other. You then want to invert the join. Like for example: 
+
+```yaml
+# ../riding-gear.yaml
+application:
+   category: riding
+   fields:
+      horse:
+         source: horses.photo
+      saddle:
+         type: image
+      boots:
+         type: image
+
+   sources: {horses: {application: horses}}
+```
+
+```yaml
+# ../horses.yaml
+application:
+   category: riding
+   fields:
+      photo:
+        type: image
+        required: false
+      name:
+        type: text
+      saddle:
+        source: gear.saddle
+      boots:
+        source: gear.boots
+   
+   meta:
+      # primary exposure is name. So when showing the photo, the name is included as well
+      exposes: name
+
+   sources:
+       gear:
+          application: riding-gear
+          invert_join: true  # linking <this>.ID to gear.<horses>.ID
+          fields: [saddle, boots] # limit included fields, not required
+```
+
 # Routing
 
 We can easily update the routes for our applications (and categories). Routes are configured with i18n in mind, so you'll need to define an array of locale-route.
