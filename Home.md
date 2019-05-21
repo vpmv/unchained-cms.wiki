@@ -5,7 +5,7 @@ Unchained is inspired by the simplicity of setting up entities within Django; er
 
 Creating your "apps" is simple: configure them using readable YAML files. The syntax is really simple.
 
-[Read more about creating applications](applications/acme)
+[Read more about creating applications](applications)
 
 [Installation](install)
 
