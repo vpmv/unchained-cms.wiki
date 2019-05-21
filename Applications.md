@@ -129,6 +129,39 @@ application:
           fields: [saddle, boots] # limit included fields, not required
 ```
 
+# Pointers
+Point to local fields and calculate their value within an extension. This example uses a custom date range calculation. The application runtime requires the extension `/user/extensions/app_people.php` to exist.
+
+```yaml
+# ../people.yaml
+#####
+#####
+   experience:
+      type: text
+      pointer:
+        fields: [date_started, date_stopped]
+        type: external
+```
+
+```php
+<?php
+// this example outputs a translatable message`{"time.year.nn", {nn: 2}}`
+
+class People implements \App\System\Constructs\UserExtensionInterface 
+{
+    public static function transformExperience(array $context)
+    {
+        /// $context = ['date_started' => "<yyyy-mm-dd>", 'date_stopped' => "<yyyy-mm-dd>"]
+        /// ...
+        $period = 'year';
+        $result = 2;
+
+        return new \App\System\Application\Translation\TranslatableValue($period.'.nn', ['nn' => $result], 'time');
+    }
+}
+
+```
+
 # Routing
 
 We can easily update the routes for our applications (and categories). Routes are configured with i18n in mind, so you'll need to define an array of locale-route.
@@ -157,12 +190,28 @@ Attribute  |  Purpose                | Required | Example   | Default
 ---------- |----------------------   |  ------- |---------- |------
  category  | Category to contain app |        |  public   |  _default
  name      | Override `title.` translation string   |   | favorite books (= `title.favorite_books`) | application name (e.g. books => `title.books`)
- fields    | Fields configuration   |  X  |  [Configuring fields](###fields) | -
+ fields    | Fields configuration   |  X  |  [Configuring fields](#field-definition) | -
  meta      | Extra configuration, mainly which fields are exposed |  |  | 
  sources   | Configured sources    | O  | [Sources](#sources) | |
  modules   | Configure visibility in modules |  | | |
 
-## Field types
+## Field definition
+ Attribute | Purpose | Application | Example
+-----------|-------------|---------|---------
+ type      | The type of the field | | [Field types](#field-types)
+ required  | Is this field required? (default `false`) | Boolean (`true`/`false`) | `true`
+ public    | Is this field visible to the public? (default: `true`) | Boolean (`true`/`false`) | `false`
+ default   | Default value | any except `source` & `pointer` | `fruit: {type: choice, options: [apple, orange, banana], default: 1}` (= orange, arrays start with 0)
+ label     | Overrides translation label | any | `books: {type: number, source: count_books, label: "no of books"}` => `label.no_of_books`
+ maxlength    | Maximum length | `text`, `number` |
+ options   | Options of a `choice` field | `choice`, `rating` | `[apple, orange, banana]`
+ source    | Source of the field | Converts field to `choice`, unless specified | authors.photo
+ format    | Date/time format within backend | `date`, `datetime` | `"ddMMYYYy"`
+ pointer   | Point to other fields and calculate the value | Get date ranges, call extensions | [Using pointers](#pointers)
+ dashboard | Manage application dashboard representation | | [Visibility levels](#field-visibility)
+ ignored   | Can we ignore this field in the backend? (default: false) | Useful when value is used as a reference | `true` 
+
+### Field types
 Type     | SQL equiv  | default length
 -------- | --------- | ---- 
 text     | varchar | 255   |
@@ -179,3 +228,21 @@ float    | float   |  11  |
 boolean  | tinyint |  1  |
 checkbox | tinyint |  1  |
 rating   | int     |  11  |
+
+### Field visibility
+Manage field visibility within the `dashboard` attribute. Only one level can be assigned per field.
+If a field is assigned to the `large` breakpoint, and you're viewing in portrait mode, it is hidden from the large view and displayed in the subtable of a row.
+
+Breakpoint  |  Bootstrap counterpart
+------|------------
+all       | all (default)
+visible   | all
+invisible | never <br> The field is only displayed in the Detail module
+detail    | none <br> See `invisible`
+large     | tablet-l desktop
+small     | mobile-p mobile-l tablet-p
+desktop   | desktop
+portrait  | mobile-p tablet-p
+landscape | mobile-l tablet-l
+mobile    | mobile-p
+tablet    | tablet-l tablet-p
