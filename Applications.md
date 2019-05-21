@@ -205,11 +205,16 @@ Attribute  |  Purpose                | Required | Example   | Default
  label     | Overrides translation label | any | `books: {type: number, source: count_books, label: "no of books"}` => `label.no_of_books`
  maxlength    | Maximum length | `text`, `number` |
  options   | Options of a `choice` field | `choice`, `rating` | `[apple, orange, banana]`
+ multiple  | Allow multiple values? (boolean) | `choice`, source fields | `true`
  source    | Source of the field | Converts field to `choice`, unless specified | authors.photo
  format    | Date/time format within backend | `date`, `datetime` | `"ddMMYYYy"`
  pointer   | Point to other fields and calculate the value | Get date ranges, call extensions | [Using pointers](#pointers)
  dashboard | Manage application dashboard representation | | [Visibility levels](#field-visibility)
  ignored   | Can we ignore this field in the backend? (default: false) | Useful when value is used as a reference | `true` 
+
+Boolean attributes are weak typed, meaning you can either assign them as `1`, `true`, `yes`, `on` or their falsy counterpart.
+
+**Beware when extending `options`**. The values are stored by the index. Adding values in between, will result in shifting values in the frontend. New values must be appended to the back of the list.
 
 ### Field types
 Type     | SQL equiv  | default length
@@ -246,3 +251,14 @@ portrait  | mobile-p tablet-p
 landscape | mobile-l tablet-l
 mobile    | mobile-p
 tablet    | tablet-l tablet-p
+
+```yaml
+#####
+#####
+    field:
+       dashboard:
+          visibility: mobile
+    field1:
+       dashboard:
+          visibility: detail
+```
