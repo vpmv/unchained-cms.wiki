@@ -2,10 +2,10 @@
 
 We'll keep this example to a minimum, but you can easily expand and make it your own.<br>
 Imagine you want to keep track of the books you've read. 
-All books have authors, but we don't want write this down for every entry. This can be a second app. If we only store the author's name, it wouldn't be of much use. Let's keep track of how many books we read by this author. 
+All books have authors, but we don't want write this down for every entry. This can be a second app. If we only store the author's name, it wouldn't be of much use. Let's keep track of how many books by this author we read. 
 
 We're going to make two apps: authors, books.<br>
-We start of by defining the apps in the system configuration. This is the starting point where Unchained reads the available applications. It's also where we define our [basic routing](#routing).
+We start off by defining the apps in the system configuration. This is the starting point where Unchained reads the available applications. It's also where we define our [basic routing](#routing).
 
 ```yaml
 ## /user/config/system/applications.yaml
@@ -66,7 +66,9 @@ application:
 ```
 
 # Sources
-Sources describe other applications. Fields with a source reference their value from the described source. By configuring sources, you assign an application to an internal reference. It sounds more complicated that it really is.
+Sources describe other applications. We define sources by an alias and tell the system which application to grab the information from. Fields with a source reference their value from the described source. Source values are referenced internally. Every application exposes certain fields (see `meta`), which are displayed by default.<br> Unless you want something special, you don't need to do anything other than write the link.
+
+It may sound more complicated that it really is:
 
 ```yaml
 # /user/config/applications/books.yaml
@@ -80,13 +82,13 @@ fields:
       source: the_author
 ```
 
-This will always get the exposed fields. Suppose you want to show the photo of this author: `source: the_author.photo` (given you've configured a photo field in authors)
+Because "authors" exposes "name" and "surname", you'll be presented with these values. Suppose you want to show the photo of this author: `source: the_author.photo` (given you've configured a photo field in authors)
 
 ## How it works
 Every application exposes an ID field. This ID is used as the reference for the requesting application. The referred ID is stored within the current app.<br>
 
 ## Advanced
-You sometimes want something more complex, like when maintaining two apps for one entity and include the fields of the one in the other. You then want to invert the join. Like for example: 
+You sometimes want something more complex. Imagine having two apps, one for internal reference and one which is published, referencing each other. You likely want to show the fields of the foreign app, but the primary key belongs to the current. You want an invert join: 
 
 ```yaml
 # ../riding-gear.yaml
@@ -130,7 +132,7 @@ application:
 ```
 
 # Pointers
-Point to local fields and calculate their value within an extension. This example uses a custom date range calculation. The application runtime requires the extension `/user/extensions/app_people.php` to exist.
+Pointers are special fields, pointing to local fields and calculate their value within an extension. This example uses a custom date range calculation. The application runtime requires the extension `/user/extensions/app_people.php` to exist.
 
 ```yaml
 # ../people.yaml
@@ -161,6 +163,29 @@ class People implements \App\System\Constructs\UserExtensionInterface
 }
 
 ```
+
+# Transformers
+Transformers allow fancy transformations like date calculations, number formatting and adding text suffixes. This makes it a lot easier to get the output you want. Transformers are configured per field:
+
+```yaml
+###
+    date_of_birth:
+      type: date
+      label: Age
+      format: ddMMyyyy
+      year_min: 99
+      year_max: -5 # Y + -5
+      required: false
+      _transform:
+        date:
+          round_to: year
+```
+
+Field type | Transformers  | Values   | Effect
+-----------|---------------|----------|---------
+ date      |  *round* <br> *round_to* |  floor, ceil, round <br> year, month, week, day, hour, minute | Round to whole period, up to present              
+ number    |  *round* <br> *round_precision* <br> *suffix* | floor, ceil, round <br> \<int\> <br> \<string\> | Round number<br> decimal precision<br>added suffix
+ text      |  *suffix* | \<string\> | Add suffix
 
 # Routing
 
@@ -211,6 +236,8 @@ Attribute  |  Purpose                | Required | Example   | Default
  pointer   | Point to other fields and calculate the value | Get date ranges, call extensions | [Using pointers](#pointers)
  dashboard | Manage application dashboard representation | | [Visibility levels](#field-visibility)
  ignored   | Can we ignore this field in the backend? (default: false) | Useful when value is used as a reference | `true` 
+ year_min  | Minimal year in date picker | `date`, `datetime` | `"now"`, `15` (now - 15 years), `1999`
+ year_max  | Maximum year in date picker | `date`, `datetime` | `"now"`, `15` (now + 15 years), `2150`
 
 Boolean attributes are weak typed, meaning you can either assign them as `1`, `true`, `yes`, `on` or their falsy counterpart.
 
