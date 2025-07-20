@@ -1,11 +1,13 @@
 Unchained is built upon Symfony 4.2 components, using a custom kernel. 
 
 # Requirements
-* PHP 7.4
-* Composer [Get composer](https://getcomposer.org)
-* Yarn [Get Yarn](https://yarnpkg.com/lang/en/docs/install)
-* A webserver (Apache/Nginx)
+* PHP 8.4+
+* A webserver (Apache/Nginx) / or docker (highly advised)
+
+# Secondary requirements (if not using Docker):
 * A MySQL database (other platforms may follow)
+* Composer [Get composer](https://getcomposer.org)
+* NodeJS + Yarn [Get Yarn](https://yarnpkg.com/lang/en/docs/install)
 
 # Installation
 As of Symfony 4.2, dotenv files (`.env`) are overloaded by the bootstrapper. The default environment file is a template for the application. To override any values, you have to create `.env.local`
@@ -20,4 +22,4 @@ The database tables for your applications are automatically generated durinng ru
 [More on translations](translations)
 
 # Usage with docker
-You can easily setup a Docker container using this project. You have to govern this yourself. I suggest using [php:7.4.8-apache-buster](https://hub.docker.com/_/php). A .htaccess file is already in place. There might be a dedicated Unchained Docker image available some day.
+You can easily setup a Docker container using this project. There's a Docker Compose configuration readily available in the repo. Please adjust to your liking. The official image isn't actively maintained.
