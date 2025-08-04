@@ -18,6 +18,7 @@ services:
         aliases:
           - php-fpm
     volumes:
+      # see code for details
       - ./.docker/php/conf.d/php-upload.ini:/usr/local/etc/php/conf.d/php-upload.ini:ro
       # The build directory is used for front-end files 
       - build:/var/www/public/build
@@ -29,12 +30,11 @@ services:
     depends_on:
       - php
     volumes:
+      # see code for details
       - ./.docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
       # note the mount path variation
       - media:/var/www/media 
       - build:/var/www/build
-    ports:
-     - 8080:80
 
   # use a local or shared mysql instance
   # other database systems are not supported (yet)
