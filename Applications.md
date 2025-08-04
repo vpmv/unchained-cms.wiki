@@ -69,7 +69,7 @@ application:
 ```
 
 Feel free to add more fields to your liking.<br>
-For more in-depth info on the definitions please read [Technical details](#technical-details).
+For more in-depth info on the definitions please read [Configuration](configuration).
 
 ## Sources
 
