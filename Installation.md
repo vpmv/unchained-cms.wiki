@@ -1,9 +1,53 @@
 Unchained is built upon Symfony 7.3 components, using a custom kernel.
 
 ## Docker
-Installation is easiest using [Docker](https://docs.docker.com). The project comes with a Dockerfile and production ready Compose configurations.
+Installation is easiest using [Docker](https://docs.docker.com). The project comes with a Docker Compose configuration which is ideal for both production and development. This can easily be adjusted to your liking.<br>
+The container is built on PHP-FPM 8.4 - Alpine, in an effort to keep the image as small as possible. This means you are required to add your own webserver/proxy in front.
 
-Please adjust these to your liking, using the project as build context. The official image isn't actively maintained. 
+Sample configuration:
+
+```yaml
+services:
+  unchained:
+    image: unchained-cms:latest
+    # enable this to help you get started
+    #environment:
+    #  INCLUDE_EXAMPLES: "true"
+    networks:
+      default:
+        aliases:
+          - php-fpm
+    volumes:
+      - ./.docker/php/conf.d/php-upload.ini:/usr/local/etc/php/conf.d/php-upload.ini:ro
+      # The build directory is used for front-end files 
+      - build:/var/www/public/build
+      # The media directory is used for user uploaded files/images 
+      - media:/var/www/public/media
+
+  nginx:
+    image: nginx:stable-alpine
+    depends_on:
+      - php
+    volumes:
+      - ./.docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+      # note the mount path variation
+      - media:/var/www/media 
+      - build:/var/www/build
+    ports:
+     - 8080:80
+
+  # use a local or shared mysql instance
+  # other database systems are not supported (yet)
+  mariadb:
+    image: mariadb
+    volumes:
+      - mysql:/var/lib/mysql
+
+volumes:
+  build:
+  media:
+  mysql:
+```
 
 ### Prerequisites
 
