@@ -95,22 +95,17 @@ It's recommended to install the sources outside your public mount point (e.g. pu
 
 Please refer to [Creating Applications](applications) to set the stage for your application.
 
-The database tables for your applications are automatically generated during runtime. All you need to do is configure translations within `/user/translations/messages.en.yaml` (default locale can be edited in `.env.local`) <br>
-[More on translations](translations)
-
+The database tables for your applications are automatically generated during runtime. All you need to do is configure translations; [More on translations](translations)
 
 ### Extending the front-end
 
 The front-end is compiled with Symfony's Webpack Encore, and the packages are managed by Yarn. 
 
-You can extend on the example entrypoint in `/user/assets/user.js`. When ready execute:
+You can extend on the example entrypoint in `/user/assets/user.js`. The front-end gets compiled when the image starts (on entrypoint), but it can always be re-run manually:
 
 ```shell
 docker exec <container> yarn encore prod 
-```
 
-Or, when using Docker Compose:
-```shell
-docker compose exec php yarn encore prod
+# Or when using Docker Compose:
+docker compose exec <service> yarn encore prod
 ```
-
