@@ -179,4 +179,4 @@ application:
       fields: [ saddle, spurs ] # limit included fields, not required
 ```
 
-For more (advanced) configuration options, please review [Configuration](/configuration)
+For more (advanced) configuration options, please review [Configuration](configuration)
